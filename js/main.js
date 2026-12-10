@@ -23,11 +23,38 @@ en:{skip:'Skip to content',n1:'Home',n2:'About us',n3:'Services',n4:'Our team',n
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 let lang='pt';try{lang=localStorage.getItem('lang')||(navigator.language||'').startsWith('en')?'en':'pt';const sv=localStorage.getItem('lang');if(sv)lang=sv}catch(e){}
 const waUrl=t=>`https://wa.me/${CFG.wa}?text=${encodeURIComponent(t)}`;
+/* Equipe: foto em /img (sem foto = iniciais; quando chegar, troque file:null por file:'NOME.png').
+   cats: rh | contabil | fiscal (quem não tem categoria aparece só em "Todos"). */
+const TEAM=[
+  {name:'Marlice Wutzke',file:null,role:{pt:'Gerência',en:'Management'},cats:[]},
+  {name:'Cleiton Egewarth',file:'CLEITON.png',role:{pt:'Recursos Humanos e Departamento Pessoal',en:'Human Resources and Payroll'},cats:['rh']},
+  {name:'Atrine Kleis',file:null,role:{pt:'Contábil',en:'Accounting'},cats:['contabil']},
+  {name:'Patricia Roscamp',file:'PATRICIA.png',role:{pt:'Recursos Humanos e Departamento Pessoal',en:'Human Resources and Payroll'},cats:['rh']},
+  {name:'Cinthia Camposano',file:'CINTHIA.png',role:{pt:'Contábil',en:'Accounting'},cats:['contabil']},
+  {name:'Josilaine da Silva',file:'JOSI.png',role:{pt:'Fiscal',en:'Tax'},cats:['fiscal']},
+  {name:'Ikaro Oliveira',file:'IKARO.png',role:{pt:'Recursos Humanos e Departamento Pessoal',en:'Human Resources and Payroll'},cats:['rh']},
+  {name:'Alessandra Moraes',file:'ALE.png',role:{pt:'Fiscal',en:'Tax'},cats:['fiscal']},
+  {name:'Rosecler Cordeiro',file:'ROSE.png',role:{pt:'Fiscal e Contábil',en:'Tax and Accounting'},cats:['fiscal','contabil']}
+];
+const TEAM_CATS=[
+  {id:'all',pt:'Todos',en:'All'},
+  {id:'rh',pt:'RH e Depto. Pessoal',en:'HR and Payroll'},
+  {id:'contabil',pt:'Contábil',en:'Accounting'},
+  {id:'fiscal',pt:'Fiscal',en:'Tax'}
+];
+let teamFilter='all';
+const initials=n=>n.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function renderTeam(){
+  $('#teamFilter').innerHTML=TEAM_CATS.map(c=>`<button type="button" data-cat="${c.id}" aria-pressed="${c.id===teamFilter}">${c[lang]}</button>`).join('');
+  $$('#teamFilter button').forEach(b=>b.onclick=()=>{teamFilter=b.dataset.cat;renderTeam()});
+  $('#teamList').innerHTML=TEAM.filter(m=>teamFilter==='all'||m.cats.includes(teamFilter)).map(m=>`<article class="member rv"><div class="ph${m.file?' has-img':''}">${m.file?`<img src="img/${m.file}" alt="${m.name}" width="320" height="320" loading="lazy">`:`<span aria-hidden="true">${initials(m.name)}</span>`}</div><h3>${m.name}</h3><p>${m.role[lang]}</p></article>`).join('');
+  observe();
+}
 function render(){
   const d=T[lang];document.documentElement.lang=lang==='pt'?'pt-BR':'en';
   $$('[data-i]').forEach(e=>{const v=d[e.dataset.i];if(v)e.textContent=v});
   $('#svcList').innerHTML=SERVICES.map(s=>{const i=lang==='pt'?0:2;return`<li class="rv"><div><h3>${s[i]}</h3><p>${s[i+1]}</p></div></li>`}).join('');
-  $('#teamList').innerHTML=Array.from({length:9},(_,i)=>`<article class="member rv"><div class="ph" aria-hidden="true">${i+1}</div><h3>${d.name}</h3><p>${d.role}</p><p>${d.soon}</p></article>`).join('');
+  renderTeam();
   $('#privBody').innerHTML=d.priv_html;
   $('#heroWa').href=$('#waFloat').href=waUrl(CFG.waMsg[lang]);
   $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
